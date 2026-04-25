@@ -3,6 +3,8 @@
 > **Team:** Abdul Hanan (2024-CS-F004) · Muhammad Ali Azam (2024-CS-F046)
 
 ---
+Frontend:
+http://localhost:5000/
 
 ## 🚀 Quick Start
 
