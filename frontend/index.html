@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RainAI | Weather Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Animated Background Orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <nav>
+    <div class="logo">
+      <div class="logo-icon">🌧️</div>
+      <h1>Rain<span>AI</span></h1>
+    </div>
+    <div class="nav-links">
+      <a href="#forecast" class="active">Forecast</a>
+      <a href="#simulator">Simulator</a>
+      <a href="#models">Models</a>
+    </div>
+    <div class="api-status">
+      <div class="status-dot"></div>
+      <span class="status-text">Connecting...</span>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO SECTION: Live Forecast -->
+    <section id="forecast" class="hero-section">
+      <div class="section-header">
+        <h2>Live Forecast Predictions for 
+          <select id="citySelect" onchange="fetchForecast()" style="background: transparent; border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 8px; padding: 5px; font-family: inherit; font-size: inherit; margin-left: 10px; cursor: pointer;">
+            <option value="30.1978,71.4697" style="color: black;">Multan</option>
+            <option value="24.8607,67.0011" style="color: black;">Karachi</option>
+            <option value="31.5497,74.3436" style="color: black;">Lahore</option>
+            <option value="33.6844,73.0479" style="color: black;">Islamabad</option>
+            <option value="34.0151,71.5249" style="color: black;">Peshawar</option>
+            <option value="30.1798,66.9750" style="color: black;">Quetta</option>
+          </select>
+        </h2>
+        <p>Real-time weather data from Open-Meteo analyzed by our ML models</p>
+      </div>
+      
+      <div id="forecastLoader" class="loader-container">
+        <div class="spinner"></div>
+        <p>Fetching satellite data and running ML models...</p>
+      </div>
+
+      <div id="forecastContainer" class="forecast-grid hidden">
+        <!-- Today Card -->
+        <div class="forecast-card glass-panel" id="cardToday">
+          <div class="fc-header">
+            <h3>Today</h3>
+            <span class="fc-date" id="dateToday">--</span>
+          </div>
+          <div class="fc-consensus" id="consensusToday">
+            <div class="fc-emoji">☁️</div>
+            <div class="fc-label">Analyzing...</div>
+          </div>
+          <div class="fc-stats">
+            <div class="stat"><span class="icon">🌡️</span><span id="tempToday">--</span>°C</div>
+            <div class="stat"><span class="icon">💧</span><span id="humToday">--</span>%</div>
+            <div class="stat"><span class="icon">💨</span><span id="windToday">--</span> km/h</div>
+            <div class="stat"><span class="icon">☁️</span><span id="cloudToday">--</span>%</div>
+          </div>
+          <div class="fc-prob">
+            <div class="prob-label">ML Rain Probability</div>
+            <div class="prob-bar-bg"><div class="prob-bar-fill" id="probToday" style="width: 0%"></div></div>
+            <div class="prob-val" id="probValToday">0%</div>
+          </div>
+        </div>
+
+        <!-- Tomorrow Card -->
+        <div class="forecast-card glass-panel" id="cardTomorrow">
+          <div class="fc-header">
+            <h3>Tomorrow</h3>
+            <span class="fc-date" id="dateTomorrow">--</span>
+          </div>
+          <div class="fc-consensus" id="consensusTomorrow">
+            <div class="fc-emoji">☁️</div>
+            <div class="fc-label">Analyzing...</div>
+          </div>
+          <div class="fc-stats">
+            <div class="stat"><span class="icon">🌡️</span><span id="tempTomorrow">--</span>°C</div>
+            <div class="stat"><span class="icon">💧</span><span id="humTomorrow">--</span>%</div>
+            <div class="stat"><span class="icon">💨</span><span id="windTomorrow">--</span> km/h</div>
+            <div class="stat"><span class="icon">☁️</span><span id="cloudTomorrow">--</span>%</div>
+          </div>
+          <div class="fc-prob">
+            <div class="prob-label">ML Rain Probability</div>
+            <div class="prob-bar-bg"><div class="prob-bar-fill" id="probTomorrow" style="width: 0%"></div></div>
+            <div class="prob-val" id="probValTomorrow">0%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULATOR SECTION -->
+    <section id="simulator" class="simulator-section glass-panel mt-4">
+      <div class="section-header">
+        <h2>Custom Simulator</h2>
+        <p>Tweak the environmental variables to see how the ML models react.</p>
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-controls">
+          <!-- Sliders will be injected by JS -->
+          <div id="slidersContainer"></div>
+          <button id="predictBtn" class="btn-primary" onclick="runSimulation()">
+            <span class="btn-icon">⚡</span> Run Simulation
+          </button>
+        </div>
+        
+        <div class="sim-result">
+          <div id="simPlaceholder" class="placeholder">
+            Adjust sliders and run simulation.
+          </div>
+          <div id="simResult" class="hidden">
+            <div class="sim-consensus">
+              <div id="simEmoji" class="sim-emoji">☀️</div>
+              <h3 id="simLabel">No Rain</h3>
+              <p>Model Consensus: <span id="simVotes">0/4</span></p>
+            </div>
+            <div class="models-breakdown" id="simModelsBreakdown">
+              <!-- Breakdown rows -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODELS & INSIGHTS SECTION -->
+    <section id="models" class="models-section mt-4">
+      <div class="section-header">
+        <h2>ML Architecture & Insights</h2>
+        <p>Trained on 10+ years of historical meteorological data.</p>
+      </div>
+
+      <div class="insights-grid">
+        <div class="glass-panel">
+          <h3>Model Performance</h3>
+          <div class="tabs">
+            <button class="tab-btn active" onclick="switchMetric('accuracy')">Accuracy</button>
+            <button class="tab-btn" onclick="switchMetric('f1_score')">F1 Score</button>
+            <button class="tab-btn" onclick="switchMetric('auc_roc')">AUC-ROC</button>
+          </div>
+          <div class="chart-container">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <h3>Feature Importance</h3>
+          <p class="subtitle">Random Forest determining factors</p>
+          <div class="chart-container">
+            <canvas id="doughnutChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Powered by Open-Meteo & Scikit-Learn | RainAI © 2026</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
